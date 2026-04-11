@@ -1,0 +1,42 @@
+# 1. Định nghĩa endpoint trung tâm cho các Microservices
+global:
+  otelColEndpoint: "otel-collector.demo.svc.cluster.local:4317"
+jaeger:      { enabled: false }
+opensearch:  { enabled: false }
+prometheus:  { enabled: false }
+grafana:     { enabled: false }
+opentelemetry-collector:
+  config:
+    exporters:
+      otlp/tempo:
+        endpoint: tempo.lgtm.svc.cluster.local:4317
+        tls: { insecure: true }
+      otlphttp/loki:
+        endpoint: http://loki-gateway.lgtm.svc.cluster.local/otlp
+        tls: { insecure: true }
+      prometheusremotewrite/mimir:
+        endpoint: http://mimir-gateway.lgtm.svc.cluster.local/api/v1/push
+        tls: { insecure: true }
+    service:
+      pipelines:
+        traces:
+          receivers: [otlp]
+          exporters: [otlp/tempo, spanmetrics, debug]
+        logs:
+          receivers: [otlp]
+          exporters: [otlphttp/loki, debug]
+        metrics:
+          receivers: [otlp, spanmetrics]
+          exporters: [prometheusremotewrite/mimir, debug]
+components:
+  frontend-proxy:
+    service:
+      type: NodePort
+      port: 8080
+      nodePort: 30080
+  llm:             { enabled: false }
+  accounting:      { enabled: false }
+  fraud-detection: { enabled: false }
+  image-provider:  { enabled: false }
+  quote:           { enabled: false }
+  load-generator:  { enabled: false }
