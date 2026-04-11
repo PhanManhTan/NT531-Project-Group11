@@ -39,14 +39,16 @@ datasources:
               - { key: service.name, value: service }
           tracesToLogsV2:
             datasourceUid: loki_uid
-            filterByTraceID: true
+            filterByTraceID: false
             filterBySpanID:  false
             spanStartTimeShift: -1m
             spanEndTimeShift:    1m
+            customQuery: true
+            query: "{service_name=\"${__span.tags[service.name]}\"} | json | trace_id=`${__trace.traceId}`" #'{service_name="${__span.tags[''service.name'']}"} | json | trace_id=`${__trace.traceId}`' #'{service_name="${__span.tags[service.name]}"} | json | trace_id=`${__trace.traceId}`'#'{service_name="${__span.tags[\"service.name\"]}"} | json | trace_id=`${__trace.traceId}`'
             tags:
-              - { key: k8s.pod.name,       value: pod       }
-              - { key: k8s.namespace.name,  value: namespace }
-
+              - { key: service.name,       value: service_name }
+             # - { key: k8s.n amespace.name,  value: namespace }
+            
       - name: Loki
         uid: loki_uid
         type: loki

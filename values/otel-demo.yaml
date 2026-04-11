@@ -1,4 +1,3 @@
-# 1. Định nghĩa endpoint trung tâm cho các Microservices
 global:
   otelColEndpoint: "otel-collector.demo.svc.cluster.local:4317"
 jaeger:      { enabled: false }
@@ -7,6 +6,14 @@ prometheus:  { enabled: false }
 grafana:     { enabled: false }
 opentelemetry-collector:
   config:
+    connectors:
+      spanmetrics:
+        exemplars:
+          enabled: true
+        dimensions:
+          - name: http.method
+          - name: http.status_code
+#          - name: service.name
     exporters:
       otlp/tempo:
         endpoint: tempo.lgtm.svc.cluster.local:4317
